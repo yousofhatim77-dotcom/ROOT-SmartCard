@@ -902,7 +902,11 @@ textarea.input {
 
 </style>
 
-</head>
+<style>
+:root{--bg:#f4f6fa;--bg2:#fff;--card:#fff;--card2:#edf1f7;--border:#dce3ed;--blue:#315bd6;--blue2:#315bd6;--text:#152238;--muted:#59677c;--shadow:0 6px 24px #182b4910}
+.top{background:#fff}.top a{color:inherit}.top .btn{color:#fff}.wrap{width:min(1440px,94%)}.panel{border-radius:16px}.content{padding-top:24px}.input,input[type=file],select,textarea{color:var(--text);background:var(--card2)}
+.theme-studio{grid-column:1/-1}.theme-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}.theme-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.theme-controls label{display:flex;flex-direction:column;gap:6px;margin:0}.theme-controls input,.theme-controls select{width:100%;min-height:36px;border:1px solid var(--border);border-radius:8px;padding:5px}.theme-controls input[type=checkbox]{width:20px;min-height:20px}.theme-preview{padding:20px;border-radius:16px;min-height:260px;position:sticky;top:90px;align-self:start}.theme-preview nav,.theme-preview footer{padding:16px;border-radius:10px}.theme-preview article{padding:22px;margin:12px 0}.theme-preview button{padding:10px 18px;border:0;color:inherit}.theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.theme-studio summary{cursor:pointer;font-weight:bold;font-size:1.15rem}.theme-studio summary+div{margin-top:16px}@media(max-width:800px){.theme-layout{grid-template-columns:1fr}.theme-preview{position:static}}
+</style></head>
 
 <body>
 
@@ -1039,8 +1043,7 @@ textarea.input {
 
 
 <div class="grid">
-
-
+<section class="panel theme-studio"><details open><summary>استوديو تخصيص الموقع</summary><div><p>غيّر مظهر موقعك واحفظ التغييرات عند الانتهاء.</p><div class="theme-actions"><button type="button" class="btn secondary" data-theme-preset="original">داكن</button><button type="button" class="btn secondary" data-theme-preset="light">فاتح</button><button type="button" class="btn secondary" data-theme-preset="gold">ذهبي</button><button type="button" class="btn secondary" data-theme-preset="green">أخضر</button></div><div class="theme-layout"><div id="tenantThemeControls" class="theme-controls"></div><div id="tenantThemePreview" class="theme-preview"><nav><strong data-show="showLogo">شعارك</strong> · <span data-show="showProducts">منتجاتنا</span> · <span data-show="showAbout">عنّا</span> · <span data-show="showPricing">الأسعار</span></nav><article><h3>عنوان المشروع</h3><p>معاينة مظهر البطاقات والنصوص</p><button type="button">عرض التفاصيل</button></article><footer>بيانات التواصل</footer></div></div><div class="theme-actions"><button type="button" class="btn" id="tenantThemeSave">حفظ المظهر والنصوص</button></div></div></details></section>
 <section class="panel">
 
 <div class="panel-head">
@@ -2791,6 +2794,7 @@ async function loadSiteConfig() {
 
 
     fillSiteConfigForm();
+    window.TenantThemeEditor?.fill(siteConfig.theme);
 
 }
 
@@ -2864,6 +2868,8 @@ function fillSiteConfigForm() {
 async function saveSiteConfigFromForm() {
 
     const next = {
+        ...siteConfig,
+        theme: window.TenantThemeEditor ? window.TenantThemeEditor.read() : siteConfig.theme,
 
         brandName:
             $('siteBrandName')
@@ -6733,5 +6739,28 @@ setTimeout(
 
 </script>
 
+<script>/* ROOT_THEME_STUDIO_V1 */
+(function(){
+const fields=[["bg", "الخلفية", "#060f1e"], ["bg2", "الهيدر والفوتر", "#0b1830"], ["card", "البطاقات", "#0d1f3c"], ["card2", "البطاقات الثانوية", "#112647"], ["border", "الحدود", "#1a3a6e"], ["blue", "الأزرار", "#1565c0"], ["blue-l", "اللون الثانوي", "#1e88e5"], ["blue-ll", "الإبراز", "#42a5f5"], ["cyan", "الأيقونات", "#00bcd4"], ["text", "النص الرئيسي", "#e8f0fe"], ["text-m", "النص الثانوي", "#8eadcf"], ["text-d", "النص الهادئ", "#4a7ab5"]];
+const fonts={system:'Segoe UI, Tahoma, Arial, sans-serif',arabic:'Tahoma, Arial, sans-serif',serif:'Georgia, Times New Roman, serif',modern:'Arial, sans-serif'};
+const clamp=(v,min,max,d)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
+const clean=(t={})=>{t=t&&typeof t==='object'?t:{};const out={};for(const [k,l,d] of fields)out[k]=/^#[0-9a-f]{6}$/i.test(t[k])?t[k]:d;return {...out,font:fonts[t.font]?t.font:'system',radius:clamp(t.radius,0,40,22),gap:clamp(t.gap,8,48,28),columns:clamp(t.columns,1,6,5),logoSize:clamp(t.logoSize,48,150,110),fontSize:clamp(t.fontSize,13,22,16),width:clamp(t.width,600,1600,1200),logoShape:t.logoShape==='square'?'square':'round',shadow:t.shadow!==false,showLogo:t.showLogo!==false,showFooter:t.showFooter!==false,showProducts:t.showProducts!==false,showAbout:t.showAbout!==false,showPricing:t.showPricing!==false};};
+function apply(t){const v=clean(t);const s=document.documentElement.style;for(const [k] of fields)s.setProperty('--'+k,v[k]);for(const k of ['radius','gap','logoSize','fontSize','width'])s.setProperty('--tenant-'+k,v[k]+'px');s.setProperty('--tenant-columns',Math.round(v.columns));s.setProperty('--tenant-font',fonts[v.font]);s.setProperty('--tenant-logo-radius',v.logoShape==='square'?'12px':'50%');s.setProperty('--radius',v.radius+'px');s.setProperty('--radius-s',Math.round(v.radius/2)+'px');if(!v.shadow)s.setProperty('--shadow','none');else s.removeProperty('--shadow');for(const k of ['showLogo','showFooter','showProducts','showAbout','showPricing'])document.documentElement.classList.toggle('tenant-hide-'+k,!v[k]);}
+window.TenantTheme={fields,clean,apply};
+})();
+
+(function(){
+const T=window.TenantTheme;const box=document.getElementById('tenantThemeControls');const preview=document.getElementById('tenantThemePreview');
+const specs=[...T.fields.map(([k,l,d])=>[k,l,'color',d]),['font','الخط','select',['system','arabic','modern','serif']],['radius','استدارة البطاقات','range',0,40],['gap','المسافات','range',8,48],['columns','الأعمدة على الكمبيوتر','range',1,6],['logoSize','حجم الشعار','range',48,150],['fontSize','حجم الخط','range',13,22],['width','عرض المحتوى','range',600,1600],['logoShape','شكل الشعار','select',['round','square']],['shadow','الظلال','checkbox'],['showLogo','إظهار الشعار','checkbox'],['showFooter','إظهار الفوتر','checkbox'],['showProducts','تبويب المنتجات','checkbox'],['showAbout','تبويب عنّا','checkbox'],['showPricing','تبويب الأسعار','checkbox']];
+const controls={};for(const [key,label,type,x,y] of specs){const l=document.createElement('label');l.textContent=label;const i=document.createElement(type==='select'?'select':'input');if(type==='select'){for(const value of x){const o=document.createElement('option');o.value=value;o.textContent=({system:'افتراضي',arabic:'Tahoma',modern:'Arial',serif:'Serif',round:'دائري',square:'مربع'})[value];i.append(o)}}else{i.type=type;if(type==='range'){i.min=x;i.max=y;i.step=1;}}controls[key]=i;l.append(i);box.append(l);i.addEventListener('input',draw);}
+function read(){return T.clean(Object.fromEntries(Object.entries(controls).map(([k,i])=>[k,i.type==='checkbox'?i.checked:i.type==='range'?Number(i.value):i.value])))}
+function fill(t){const v=T.clean(t);for(const [k,i] of Object.entries(controls)){if(i.type==='checkbox')i.checked=v[k];else i.value=v[k]}draw()}
+function draw(){const v=read();preview.style.background=v.bg;preview.style.color=v.text;preview.style.fontSize=v.fontSize+'px';preview.style.fontFamily=({system:'Segoe UI',arabic:'Tahoma',modern:'Arial',serif:'Georgia'})[v.font];for(const el of preview.querySelectorAll('nav,footer'))el.style.background=v.bg2;const card=preview.querySelector('article');card.style.background=v.card;card.style.borderRadius=v.radius+'px';card.style.border='1px solid '+v.border;card.style.boxShadow=v.shadow?'0 8px 20px #0003':'none';const btn=preview.querySelector('button');btn.style.background=v.blue;btn.style.borderRadius=v.radius/2+'px';preview.querySelector('footer').hidden=!v.showFooter;for(const el of preview.querySelectorAll('[data-show]'))el.hidden=!v[el.dataset.show];}
+window.TenantThemeEditor={read,fill};
+const presets={original:{},light:{bg:'#f7f8fa',bg2:'#ffffff',card:'#ffffff',card2:'#e9edf2',border:'#d5dce5',blue:'#2258cc','blue-l':'#3275dd','blue-ll':'#426ed0',cyan:'#0b8b98',text:'#172333','text-m':'#46576e','text-d':'#52677f'},gold:{bg:'#10100e',bg2:'#1c1914',card:'#242019',card2:'#30291d',border:'#66502e',blue:'#9b7635','blue-l':'#cfa968','blue-ll':'#e4ba70',cyan:'#e4ba70',text:'#fcf8e6','text-m':'#d4c5a5','text-d':'#b9a17e'},green:{bg:'#f3f7f5',bg2:'#ffffff',card:'#ffffff',card2:'#e0ede6',border:'#c6d9cd',blue:'#14664c','blue-l':'#238a68','blue-ll':'#1c7758',cyan:'#16796a',text:'#17372b','text-m':'#48665a','text-d':'#55756a'}};
+for(const b of document.querySelectorAll('[data-theme-preset]'))b.addEventListener('click',()=>fill(presets[b.dataset.themePreset]));
+document.getElementById('tenantThemeSave').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await saveSiteConfigFromForm();setStatus('تم حفظ مظهر الموقع بنجاح.');}catch(err){setStatus('تعذر حفظ المظهر: '+err.message);}finally{b.disabled=false}});fill({});
+})();
+</script>
 </body>
 </html>

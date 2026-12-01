@@ -22,7 +22,25 @@
         href="style.css?v=20261009025038"
     >
 
-</head>
+<style>/* ROOT_THEME_STUDIO_V1 */
+html{font-size:var(--tenant-fontSize,16px)} body{font-family:var(--tenant-font,Segoe UI,Tahoma,sans-serif)}
+.hero-grid{gap:var(--tenant-gap,28px);max-width:var(--tenant-width,1200px)}
+@media(min-width:1000px){.hero-grid{grid-template-columns:repeat(var(--tenant-columns,5),minmax(0,1fr))}}
+.hero-item{border-radius:var(--tenant-radius,22px)}
+.lab-logo-corner:not(.position-center){width:var(--tenant-logoSize,110px);height:var(--tenant-logoSize,110px)}
+.lab-logo-corner,.lab-logo-corner img{border-radius:var(--tenant-logo-radius,50%)}
+.tenant-hide-showLogo #labLogo,.tenant-hide-showFooter .site-footer,.tenant-hide-showProducts #navProductsBtn,.tenant-hide-showAbout #navAboutBtn,.tenant-hide-showPricing #navPricingBtn{display:none!important}
+img[data-tenant-failed]{visibility:hidden!important}
+</style><script>/* ROOT_THEME_STUDIO_V1 */
+(function(){
+const fields=[["bg", "الخلفية", "#060f1e"], ["bg2", "الهيدر والفوتر", "#0b1830"], ["card", "البطاقات", "#0d1f3c"], ["card2", "البطاقات الثانوية", "#112647"], ["border", "الحدود", "#1a3a6e"], ["blue", "الأزرار", "#1565c0"], ["blue-l", "اللون الثانوي", "#1e88e5"], ["blue-ll", "الإبراز", "#42a5f5"], ["cyan", "الأيقونات", "#00bcd4"], ["text", "النص الرئيسي", "#e8f0fe"], ["text-m", "النص الثانوي", "#8eadcf"], ["text-d", "النص الهادئ", "#4a7ab5"]];
+const fonts={system:'Segoe UI, Tahoma, Arial, sans-serif',arabic:'Tahoma, Arial, sans-serif',serif:'Georgia, Times New Roman, serif',modern:'Arial, sans-serif'};
+const clamp=(v,min,max,d)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):d;
+const clean=(t={})=>{t=t&&typeof t==='object'?t:{};const out={};for(const [k,l,d] of fields)out[k]=/^#[0-9a-f]{6}$/i.test(t[k])?t[k]:d;return {...out,font:fonts[t.font]?t.font:'system',radius:clamp(t.radius,0,40,22),gap:clamp(t.gap,8,48,28),columns:clamp(t.columns,1,6,5),logoSize:clamp(t.logoSize,48,150,110),fontSize:clamp(t.fontSize,13,22,16),width:clamp(t.width,600,1600,1200),logoShape:t.logoShape==='square'?'square':'round',shadow:t.shadow!==false,showLogo:t.showLogo!==false,showFooter:t.showFooter!==false,showProducts:t.showProducts!==false,showAbout:t.showAbout!==false,showPricing:t.showPricing!==false};};
+function apply(t){const v=clean(t);const s=document.documentElement.style;for(const [k] of fields)s.setProperty('--'+k,v[k]);for(const k of ['radius','gap','logoSize','fontSize','width'])s.setProperty('--tenant-'+k,v[k]+'px');s.setProperty('--tenant-columns',Math.round(v.columns));s.setProperty('--tenant-font',fonts[v.font]);s.setProperty('--tenant-logo-radius',v.logoShape==='square'?'12px':'50%');s.setProperty('--radius',v.radius+'px');s.setProperty('--radius-s',Math.round(v.radius/2)+'px');if(!v.shadow)s.setProperty('--shadow','none');else s.removeProperty('--shadow');for(const k of ['showLogo','showFooter','showProducts','showAbout','showPricing'])document.documentElement.classList.toggle('tenant-hide-'+k,!v[k]);}
+window.TenantTheme={fields,clean,apply};
+})();
+</script></head>
 
 <body>
 
@@ -776,8 +794,8 @@
          SCRIPT
     ======================================================= -->
 
-    <script src="script.js?v=20261009025038"></script>
+    <script src="script.js?v=tenant-theme-v1"></script>
 
-</body>
+<script>document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){e.target.alt='';e.target.setAttribute('data-tenant-failed','');}},true);document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)e.target.removeAttribute('data-tenant-failed');},true);</script></body>
 
 </html>

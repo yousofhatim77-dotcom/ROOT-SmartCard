@@ -398,6 +398,7 @@ async function loadPublicSiteConfig() {
 
 
     applyPublicSiteConfig();
+    window.TenantTheme?.apply(publicSiteConfig.theme);
 
 }
 
@@ -2341,7 +2342,7 @@ function rootEnsureNarratorBubble() {
             <div
                 class="root-narrator-brand"
             >
-                ROOT dent
+                
             </div>
 
             <div
@@ -4842,7 +4843,7 @@ function showAbout() {
 
                 <img
                     src="${storageUrl(ABOUT_IMAGE_PATH)}"
-                    alt="شعار ROOT dent"
+                    alt="صورة الشعار"
                     id="aboutLogoImage"
                 >
 
@@ -6592,7 +6593,7 @@ function rootEnsureNarratorBubble() {
                     class="root-narrator-brand"
                     id="rootNarratorBrand"
                 >
-                    ROOT dent
+                    
                 </div>
 
                 <div
