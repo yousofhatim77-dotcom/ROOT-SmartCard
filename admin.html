@@ -18,6 +18,21 @@
 <style>
 
 :root {
+    --bg: #f4f7fb;
+    --bg2: #ffffff;
+    --card: #ffffff;
+    --card2: #f7f9fd;
+    --border: #d9e2ef;
+    --blue: #1565c0;
+    --blue2: #42a5f5;
+    --red: #ef5350;
+    --green: #2e7d32;
+    --text: #0f172a;
+    --muted: #4b6584;
+    --shadow: 0 12px 35px rgba(15, 23, 42, .08);
+}
+
+html[data-admin-theme="dark"] {
     --bg: #060f1e;
     --bg2: #0b1830;
     --card: #0d1f3c;
@@ -52,6 +67,55 @@ input {
 .hidden {
     display: none !important;
 }
+
+/* ROOT_ADMIN_THEME_TOGGLE_V1 */
+.theme-toggle-btn {
+    min-width: 150px;
+    justify-content: center;
+    gap: 8px;
+}
+
+.theme-toggle-btn i {
+    font-size: .95rem;
+}
+
+.notice {
+    color: var(--text);
+}
+
+.status,
+.muted,
+label,
+small,
+.note,
+.help,
+.hint {
+    color: var(--muted);
+}
+
+.input,
+select,
+textarea {
+    color: var(--text);
+    background: var(--bg2);
+    border-color: var(--border);
+}
+
+.input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+}
+
+.top {
+    background: color-mix(in srgb, var(--bg2) 84%, transparent);
+}
+
+@supports not (background: color-mix(in srgb, white 50%, black)) {
+    .top {
+        background: var(--bg2);
+    }
+}
+
 
 .wrap {
     width: min(1180px, 94%);
@@ -1010,6 +1074,19 @@ textarea.input {
 <i class="fa-solid fa-rotate"></i>
 
 تحديث
+
+</button>
+
+<button
+    id="themeToggleBtn"
+    class="btn secondary small theme-toggle-btn"
+    type="button"
+    aria-label="تبديل الوضع الليلي والنهاري"
+>
+
+<i class="fa-solid fa-moon"></i>
+
+<span>الوضع الليلي</span>
 
 </button>
 
@@ -6762,5 +6839,60 @@ for(const b of document.querySelectorAll('[data-theme-preset]'))b.addEventListen
 document.getElementById('tenantThemeSave').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await saveSiteConfigFromForm();setStatus('تم حفظ مظهر الموقع بنجاح.');}catch(err){setStatus('تعذر حفظ المظهر: '+err.message);}finally{b.disabled=false}});fill({});
 })();
 </script>
+
+<script>
+/* ROOT_ADMIN_THEME_TOGGLE_V1 */
+(function () {
+    const KEY = 'root_smartcard_admin_theme';
+
+    function getPreferredTheme() {
+        const saved = localStorage.getItem(KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
+        return 'light';
+    }
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-admin-theme', theme);
+        const btn = document.getElementById('themeToggleBtn');
+        if (!btn) return;
+
+        const icon = btn.querySelector('i');
+        const label = btn.querySelector('span');
+
+        if (theme === 'dark') {
+            if (icon) icon.className = 'fa-solid fa-sun';
+            if (label) label.textContent = 'الوضع النهاري';
+            btn.title = 'التبديل إلى الوضع النهاري';
+        } else {
+            if (icon) icon.className = 'fa-solid fa-moon';
+            if (label) label.textContent = 'الوضع الليلي';
+            btn.title = 'التبديل إلى الوضع الليلي';
+        }
+    }
+
+    function setTheme(theme) {
+        localStorage.setItem(KEY, theme);
+        applyTheme(theme);
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-admin-theme') === 'dark' ? 'dark' : 'light';
+        setTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    function initThemeToggle() {
+        applyTheme(getPreferredTheme());
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) btn.addEventListener('click', toggleTheme);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initThemeToggle, { once: true });
+    } else {
+        initThemeToggle();
+    }
+})();
+</script>
+
 </body>
 </html>
