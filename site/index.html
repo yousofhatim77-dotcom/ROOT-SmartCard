@@ -7,7 +7,7 @@
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+        content="width=device-width, initial-scale=1.0"
     >
 
     <title></title>
@@ -40,9 +40,38 @@ const clean=(t={})=>{t=t&&typeof t==='object'?t:{};const out={};for(const [k,l,d
 function apply(t){const v=clean(t);const s=document.documentElement.style;for(const [k] of fields)s.setProperty('--'+k,v[k]);for(const k of ['radius','gap','logoSize','fontSize','width'])s.setProperty('--tenant-'+k,v[k]+'px');s.setProperty('--tenant-columns',Math.round(v.columns));s.setProperty('--tenant-font',fonts[v.font]);s.setProperty('--tenant-logo-radius',v.logoShape==='square'?'12px':'50%');s.setProperty('--radius',v.radius+'px');s.setProperty('--radius-s',Math.round(v.radius/2)+'px');if(!v.shadow)s.setProperty('--shadow','none');else s.removeProperty('--shadow');for(const k of ['showLogo','showFooter','showProducts','showAbout','showPricing'])document.documentElement.classList.toggle('tenant-hide-'+k,!v[k]);}
 window.TenantTheme={fields,clean,apply};
 })();
-</script></head>
+</script>
+<style id="root-public-site-v3">/* ROOT_PUBLIC_SITE_V3 */
+html.tenant-boot body > :not(#tenantBoot),html.tenant-boot body > :not(#tenantBoot) * {visibility:hidden!important;pointer-events:none!important}
+html.tenant-boot,html.tenant-boot body {overflow:hidden!important;background:#10151e!important}
+#tenantBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:16px;background:#10151e;color:#f4f6fa;font:500 15px Tahoma,Arial,sans-serif;text-align:center;padding:24px}
+#tenantBoot[hidden]{display:none!important}
+#tenantBoot .boot-spinner{width:30px;height:30px;border:3px solid #536171;border-top-color:#fff;border-radius:50%;animation:tenantSpin .8s linear infinite}
+@keyframes tenantSpin{to{transform:rotate(360deg)}}
+#tenantBoot button{color:#fff;border:1px solid #8492a5;padding:10px 20px;border-radius:8px;background:#283444}
+@media(prefers-reduced-motion:reduce){#tenantBoot .boot-spinner{animation:none}}
+@media(max-width:767px){
+  #labLogo.lab-logo-corner:not(.position-center){width:clamp(34px,calc(var(--tenant-logoSize,110px)*.48),54px)!important;height:clamp(34px,calc(var(--tenant-logoSize,110px)*.48),54px)!important;top:8px!important}
+  #labLogo.position-left{left:8px!important} #labLogo.position-right{right:8px!important}
+}
+body.pricing-view-v3 .main-content{justify-content:flex-start!important;padding-top:24px!important;min-height:0!important}
+#pricingScrollContainer{box-sizing:border-box;align-self:center;width:100%;max-width:min(100%,var(--tenant-width,1200px));height:calc(100vh - var(--pricing-header-h,70px) - 52px);height:calc(100dvh - var(--pricing-header-h,70px) - 52px);max-height:none;min-height:220px;margin:0 auto 20px!important;padding:0!important;gap:12px;overflow:hidden}
+#pricingControls{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:8px;border:1px solid var(--border);background:var(--card);border-radius:12px;color:var(--text);direction:rtl}
+#pricingControls button{background:var(--card2);border:1px solid var(--border);color:var(--text);min-width:40px;height:38px;border-radius:8px;padding:0 10px;font-size:18px;touch-action:manipulation}
+#pricingControls button:disabled{opacity:.45;cursor:default}
+#pricingControls output{min-width:56px;text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
+#pricingScrollWrapper{flex:1 1 0;min-height:0;height:auto!important;max-height:none!important;width:100%;overflow:auto!important;transform:none!important;transition:none!important;scroll-behavior:auto!important;scrollbar-width:thin!important;scrollbar-color:var(--text-d) transparent;touch-action:pan-x pan-y!important;direction:ltr;padding:0!important;overscroll-behavior:contain}
+#pricingScrollWrapper::-webkit-scrollbar{display:block!important;width:6px;height:6px} #pricingScrollWrapper::-webkit-scrollbar-thumb{background:var(--text-d);border-radius:10px}
+#pricingScrollTrack{width:var(--pricing-content-width,100%)!important;max-width:none!important;min-width:0!important;margin:0 auto!important;gap:16px!important;align-items:stretch;direction:rtl}
+#pricingScrollTrack .pricing-page-image,#pricingScrollTrack img{width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;transform:none!important;touch-action:pan-x pan-y!important}
+#pricingScrollTrack .empty-hint{width:100%;text-align:center}
+@media(max-width:767px){body.pricing-view-v3 .main-content{padding-top:28px!important;padding-inline:12px!important}#pricingScrollContainer{height:calc(100dvh - var(--pricing-header-h,60px) - 58px);gap:10px}#pricingControls{padding:6px}#pricingControls button{height:36px}}
+</style>
+<script>document.documentElement.classList.add('tenant-boot');</script>
+</head>
 
 <body>
+<div id="tenantBoot" role="status" aria-live="polite"><span class="boot-spinner" aria-hidden="true"></span><span id="tenantBootText">جاري تحميل الموقع…</span><button id="tenantBootRetry" type="button" hidden>إعادة المحاولة</button></div>
 
     <!-- ======================================================
          HEADER
@@ -131,7 +160,10 @@ window.TenantTheme={fields,clean,apply};
             style="display:none;"
         >
 
-            <div
+            <div id="pricingControls" role="group" aria-label="تكبير قائمة الأسعار">
+<button type="button" id="pricingPlus" aria-label="تكبير">+</button><output id="pricingPercent" aria-live="polite">100%</output><button type="button" id="pricingMinus" aria-label="تصغير">−</button><button type="button" id="pricingReset" aria-label="الحجم الأصلي">ملاءمة</button>
+</div>
+<div
                 class="pricing-scroll-wrapper"
                 id="pricingScrollWrapper"
             >
@@ -794,8 +826,9 @@ window.TenantTheme={fields,clean,apply};
          SCRIPT
     ======================================================= -->
 
-    <script src="script.js?v=tenant-theme-v1"></script>
+    <script src="script.js?v=public-site-v3"></script>
 
-<script>document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){e.target.alt='';e.target.setAttribute('data-tenant-failed','');}},true);document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)e.target.removeAttribute('data-tenant-failed');},true);</script></body>
+<script>document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){e.target.alt='';e.target.setAttribute('data-tenant-failed','');}},true);document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)e.target.removeAttribute('data-tenant-failed');},true);</script><script>setTimeout(()=>{if(document.documentElement.classList.contains('tenant-boot')){const t=document.getElementById('tenantBootText'),b=document.getElementById('tenantBootRetry');if(t)t.textContent='التحميل يستغرق وقتًا أطول من المعتاد';if(b){b.hidden=false;b.onclick=()=>location.reload();}}},20000);</script>
+</body>
 
 </html>

@@ -365,7 +365,7 @@ async function loadPublicSiteConfig() {
                 ),
                 {
                     cache:
-                        'no-store'
+                        'no-store', signal: typeof AbortSignal.timeout==='function'?AbortSignal.timeout(15000):undefined
                 }
             );
 
@@ -383,7 +383,7 @@ async function loadPublicSiteConfig() {
                 ...data
             };
 
-        }
+        } else if(response.status!==404){throw new Error('Site settings HTTP '+response.status);}
 
     }
 
@@ -393,6 +393,7 @@ async function loadPublicSiteConfig() {
             'Site config load failed:',
             error
         );
+        throw error;
 
     }
 
@@ -4139,370 +4140,54 @@ async function ensurePricingLoaded() {
 }
 
 
-function centerPricingScroll() {
-
-    if (
-        !pricingScrollContainer ||
-        !pricingScrollTrack
-    ) {
-
-        return;
-
-    }
-
-
-    const wrapper =
-        pricingScrollContainer.querySelector(
-            '.pricing-scroll-wrapper'
-        );
-
-
-    if (
-        !wrapper
-    ) {
-
-        return;
-
-    }
-
-
-    const maxScroll =
-        wrapper.scrollWidth -
-        wrapper.clientWidth;
-
-
-    if (
-        maxScroll > 0
-    ) {
-
-        wrapper.scrollLeft =
-            maxScroll / 2;
-
-    }
+/* ROOT_PUBLIC_SITE_V3 */
+function centerPricingScroll(){
+    const header=document.querySelector('.top-bar');
+    document.documentElement.style.setProperty('--pricing-header-h',`${header?.getBoundingClientRect().height||60}px`);
 }
-
-
-let pricingZoomState = {
-    scale: 1,
-    offsetX: 0,
-    offsetY: 0,
-    pinchStartDistance: 0,
-    pinchStartScale: 1,
-    dragStart: null,
-    dragStartOffset: {
-        x: 0,
-        y: 0
-    }
-};
-
-
-function resetPricingZoom() {
-
-    pricingZoomState.scale = 1;
-    pricingZoomState.offsetX = 0;
-    pricingZoomState.offsetY = 0;
-    pricingZoomState.pinchStartDistance = 0;
-    pricingZoomState.pinchStartScale = 1;
-    pricingZoomState.dragStart = null;
-    pricingZoomState.dragStartOffset = {
-        x: 0,
-        y: 0
-    };
-
-    if (pricingScrollWrapper) {
-
-        pricingScrollWrapper.classList.remove('pricing-zoomed');
-        pricingScrollWrapper.style.transform = 'translate(0px, 0px) scale(1)';
-        pricingScrollWrapper.style.transformOrigin = 'center top';
-
-    }
-
+let pricingZoomState={scale:1};
+function resetPricingZoom(){
+    pricingZoomState.scale=1;
+    applyPricingZoom();
+    if(pricingScrollWrapper){pricingScrollWrapper.scrollTop=0;pricingScrollWrapper.scrollLeft=0;}
 }
-
-
-function applyPricingZoom() {
-
-    if (!pricingScrollWrapper) {
-
-        return;
-    }
-
-
-    pricingZoomState.scale =
-        Math.min(
-            3,
-            Math.max(
-                1,
-                pricingZoomState.scale
-            )
-        );
-
-
-    pricingScrollWrapper.classList.toggle(
-        'pricing-zoomed',
-        pricingZoomState.scale > 1
-    );
-
-
-    pricingScrollWrapper.style.transform =
-        `translate(${pricingZoomState.offsetX}px, ${pricingZoomState.offsetY}px) scale(${pricingZoomState.scale})`;
-
-    pricingScrollWrapper.style.transformOrigin =
-        'center top';
-
+function applyPricingZoom(anchor){
+    const w=pricingScrollWrapper,t=pricingScrollTrack;
+    if(!w||!t)return;
+    pricingZoomState.scale=Math.min(3,Math.max(.65,pricingZoomState.scale));
+    const oldWidth=t.getBoundingClientRect().width||w.clientWidth||1;
+    const oldHeight=t.getBoundingClientRect().height||1;
+    const rect=w.getBoundingClientRect(), tr=t.getBoundingClientRect();
+    const ax=anchor?.x??rect.left+rect.width/2, ay=anchor?.y??rect.top+rect.height/2;
+    const fx=(ax-tr.left)/oldWidth, fy=(ay-tr.top)/oldHeight;
+    t.style.setProperty('--pricing-content-width',`${pricingZoomState.scale*100}%`);
+    const next=t.getBoundingClientRect();
+    w.scrollLeft+=next.left+fx*next.width-ax;
+    w.scrollTop+=next.top+fy*next.height-ay;
+    const percent=document.getElementById('pricingPercent');
+    if(percent)percent.textContent=Math.round(pricingZoomState.scale*100)+'%';
+    const plus=document.getElementById('pricingPlus'),minus=document.getElementById('pricingMinus');
+    if(plus)plus.disabled=pricingZoomState.scale>=3;
+    if(minus)minus.disabled=pricingZoomState.scale<=.65;
 }
-
-
-function setupPricingZoom() {
-
-    if (
-        !pricingScrollWrapper ||
-        pricingScrollWrapper.dataset.pricingZoomBound === 'true'
-    ) {
-
-        return;
-    }
-
-
-    pricingScrollWrapper.dataset.pricingZoomBound = 'true';
-
-
-    pricingScrollWrapper.addEventListener(
-        'touchstart',
-        event => {
-
-            if (
-                event.touches.length ===
-                2
-            ) {
-
-                const a =
-                    event.touches[0];
-
-                const b =
-                    event.touches[1];
-
-                const dx =
-                    b.clientX - a.clientX;
-
-                const dy =
-                    b.clientY - a.clientY;
-
-                pricingZoomState.pinchStartDistance =
-                    Math.hypot(dx, dy);
-
-                pricingZoomState.pinchStartScale =
-                    pricingZoomState.scale;
-
-                pricingZoomState.dragStart = null;
-
-                return;
-
-            }
-
-
-            if (
-                event.touches.length ===
-                1
-            ) {
-
-                if (
-                    pricingZoomState.scale <= 1
-                ) {
-
-                    pricingZoomState.dragStart = null;
-                    pricingZoomState.dragStartOffset = {
-                        x: pricingZoomState.offsetX,
-                        y: pricingZoomState.offsetY
-                    };
-
-                    return;
-
-                }
-
-                pricingZoomState.dragStart = {
-                    x: event.touches[0].clientX,
-                    y: event.touches[0].clientY
-                };
-
-                pricingZoomState.dragStartOffset = {
-                    x: pricingZoomState.offsetX,
-                    y: pricingZoomState.offsetY
-                };
-
-            }
-
-        },
-        {
-            passive: true
-        }
-    );
-
-
-    pricingScrollWrapper.addEventListener(
-        'touchmove',
-        event => {
-
-            if (
-                event.touches.length ===
-                2 &&
-                pricingZoomState.pinchStartDistance > 0
-            ) {
-
-                event.preventDefault();
-
-                const a =
-                    event.touches[0];
-
-                const b =
-                    event.touches[1];
-
-                const dx =
-                    b.clientX - a.clientX;
-
-                const dy =
-                    b.clientY - a.clientY;
-
-                const distance =
-                    Math.hypot(dx, dy);
-
-                pricingZoomState.scale =
-                    (distance / pricingZoomState.pinchStartDistance) * pricingZoomState.pinchStartScale;
-
-                applyPricingZoom();
-
-                return;
-
-            }
-
-
-            if (
-                event.touches.length ===
-                1 &&
-                pricingZoomState.scale > 1 &&
-                pricingZoomState.dragStart
-            ) {
-
-                const touch =
-                    event.touches[0];
-
-                const deltaX =
-                    touch.clientX -
-                    pricingZoomState.dragStart.x;
-
-                const deltaY =
-                    touch.clientY -
-                    pricingZoomState.dragStart.y;
-
-                event.preventDefault();
-
-                pricingZoomState.offsetX =
-                    pricingZoomState.dragStartOffset.x +
-                    deltaX;
-
-                pricingZoomState.offsetY =
-                    pricingZoomState.dragStartOffset.y +
-                    deltaY;
-
-                applyPricingZoom();
-
-            }
-
-        },
-        {
-            passive: false
-        }
-    );
-
-
-    pricingScrollWrapper.addEventListener(
-        'touchend',
-        () => {
-
-            pricingZoomState.pinchStartDistance = 0;
-            pricingZoomState.pinchStartScale = 1;
-            pricingZoomState.dragStart = null;
-            pricingZoomState.dragStartOffset = {
-                x: pricingZoomState.offsetX,
-                y: pricingZoomState.offsetY
-            };
-
-            if (
-                pricingZoomState.scale < 1.05
-            ) {
-
-                resetPricingZoom();
-
-            }
-
-        },
-        {
-            passive: true
-        }
-    );
-
-
-    pricingScrollWrapper.addEventListener(
-        'wheel',
-        event => {
-
-            if (
-                !event.ctrlKey
-            ) {
-
-                return;
-
-            }
-
-
-            event.preventDefault();
-
-            pricingZoomState.scale =
-                Math.min(
-                    3,
-                    Math.max(
-                        1,
-                        pricingZoomState.scale +
-                        (event.deltaY > 0 ? -0.12 : 0.12)
-                    )
-                );
-
-            applyPricingZoom();
-
-        },
-        {
-            passive: false
-        }
-    );
-
-
-    pricingScrollWrapper.addEventListener(
-        'dblclick',
-        () => {
-
-            if (
-                pricingZoomState.scale > 1
-            ) {
-
-                resetPricingZoom();
-
-            }
-
-            else {
-
-                pricingZoomState.scale = 2;
-                applyPricingZoom();
-
-            }
-
-        }
-    );
-
-
-    resetPricingZoom();
-
+function setupPricingZoom(){
+    const w=pricingScrollWrapper;
+    if(!w||w.dataset.pricingZoomBound==='true')return;
+    w.dataset.pricingZoomBound='true';
+    const change=(scale,anchor)=>{pricingZoomState.scale=scale;applyPricingZoom(anchor);};
+    document.getElementById('pricingPlus')?.addEventListener('click',()=>change(pricingZoomState.scale+.25));
+    document.getElementById('pricingMinus')?.addEventListener('click',()=>change(pricingZoomState.scale-.25));
+    document.getElementById('pricingReset')?.addEventListener('click',()=>resetPricingZoom());
+    w.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();change(pricingZoomState.scale*Math.exp(-e.deltaY*.002),{x:e.clientX,y:e.clientY});},{passive:false});
+    w.addEventListener('dblclick',e=>{change(pricingZoomState.scale>1?1:2,{x:e.clientX,y:e.clientY});});
+    let pinch=null;
+    const pair=e=>{const a=e.touches[0],b=e.touches[1];return {distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};};
+    w.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const p=pair(e);pinch={distance:p.distance,scale:pricingZoomState.scale};if(e.cancelable)e.preventDefault();},{passive:false});
+    w.addEventListener('touchmove',e=>{if(e.touches.length!==2||!pinch)return;if(e.cancelable)e.preventDefault();const p=pair(e);if(pinch.distance>0)change(pinch.scale*p.distance/pinch.distance,p);},{passive:false});
+    const end=e=>{if(e.touches.length<2)pinch=null;};
+    w.addEventListener('touchend',end);w.addEventListener('touchcancel',()=>{pinch=null;});
+    applyPricingZoom();
 }
-
 
 function renderPricing() {
 
@@ -5107,6 +4792,9 @@ function showProducts() {
 function activateNav(
     activeButton
 ) {
+    document.body.classList.toggle('pricing-view-v3',activeButton?.id==='navPricingBtn');
+    if(activeButton?.id==='navPricingBtn')centerPricingScroll();
+
 
     document
         .querySelectorAll(
@@ -6442,105 +6130,47 @@ async function tryPlay() {
 // INIT
 // ============================================================
 
-document.addEventListener(
-    'DOMContentLoaded',
-    async () => {
-
-        setupMusic();
-
-        setupProjectToolbar();
-
-        setupNavButtons();
-
+document.addEventListener('DOMContentLoaded',async()=>{
+    const boot=document.getElementById('tenantBoot');
+    const retry=document.getElementById('tenantBootRetry');
+    retry?.addEventListener('click',()=>location.reload());
+    try{
         await loadPublicSiteConfig();
-
         rootApplyTenantPresentation();
-        // ROOT LOGO CACHE FIX
-        const rootLogoImage =
-            labLogo
-                ? labLogo.querySelector('img')
-                : null;
-
-        if (rootLogoImage) {
-
-            rootLogoImage.src =
-                storageUrl(
-                    LAB_LOGO_PATH
-                );
-
+        setupMusic();setupProjectToolbar();setupNavButtons();
+        // setupNavButtons writes a default About label, so restore the tenant labels afterwards.
+        applyPublicSiteConfig();
+        const logo=labLogo?.querySelector('img');
+        if(logo)logo.src=storageUrl(LAB_LOGO_PATH);
+        setupPricingZoom();
+        const theme=publicSiteConfig.theme||{};
+        if(theme.showPricing!==false){
+            showPricing();
+            if(pricingScrollTrack)pricingScrollTrack.textContent='جاري تحميل قائمة الأسعار…';
+            // Reveal only the configured tenant, then load pricing asynchronously.
+            showPricingAndLoad().catch(error=>console.error('Pricing startup failed:',error));
+        }else if(theme.showProducts!==false){
+            showProducts();
+        }else if(theme.showAbout!==false){
+            showAbout();
+        }else{
+            if(heroGrid)heroGrid.style.display='none';
+            if(pricingScrollContainer)pricingScrollContainer.style.display='none';
         }
-
-
-        setLogoPosition(
-            'left'
-        );
-
-
-        if (
-            pricingScrollContainer
-        ) {
-
-            pricingScrollContainer.style.display =
-                'none';
-
-        }
-
-
-        /*
-         * قراءة المشاريع مرة واحدة.
-         */
-
-        try {
-
-            await ensureProjectsLoaded();
-
-            renderProjects();
-
-        }
-
-        catch (error) {
-
-            console.error(
-                'Initial projects load failed:',
-                error
-            );
-
-
-            if (
-                heroGrid
-            ) {
-
-                heroGrid.innerHTML = `
-
-                    <div
-                        class="empty-hint"
-                        style="grid-column:1/-1;"
-                    >
-
-                        <i
-                            class="fas fa-triangle-exclamation"
-                        ></i>
-
-                        <p>
-                            تعذر تحميل المشاريع
-                        </p>
-
-                    </div>
-
-                `;
-
-            }
-
-        }
-
-
-        window.addEventListener(
-            'resize',
-            centerPricingScroll
-        );
-
+        window.addEventListener('resize',centerPricingScroll);
+        if(boot)boot.hidden=true;
+        document.documentElement.classList.remove('tenant-boot');
+        centerPricingScroll();
+    }catch(error){
+        console.error('Tenant startup failed:',error);
+        const msg=document.getElementById('tenantBootText');
+        if(msg)msg.textContent='تعذر تحميل الموقع. حاول مرة أخرى.';
+        if(retry)retry.hidden=false;
+        boot?.querySelector('.boot-spinner')?.remove();
     }
-);
+});
+
+
 
 
 /* ============================================================
