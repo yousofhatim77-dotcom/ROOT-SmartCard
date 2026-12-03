@@ -742,7 +742,7 @@ let pricingLoaded = false;
 let currentProjectId = null;
 let currentProjectData = null;
 
-let currentLogoPosition = 'left';
+let currentLogoPosition = 'right'; // ROOT_PUBLIC_SITE_V4
 let isMusicPlaying = false;
 
 
@@ -6137,6 +6137,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     try{
         await loadPublicSiteConfig();
         rootApplyTenantPresentation();
+        setLogoPosition('right');
         setupMusic();setupProjectToolbar();setupNavButtons();
         // setupNavButtons writes a default About label, so restore the tenant labels afterwards.
         applyPublicSiteConfig();
@@ -6151,6 +6152,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
             showPricingAndLoad().catch(error=>console.error('Pricing startup failed:',error));
         }else if(theme.showProducts!==false){
             showProducts();
+            setLogoPosition('right');
         }else if(theme.showAbout!==false){
             showAbout();
         }else{

@@ -68,6 +68,12 @@ body.pricing-view-v3 .main-content{justify-content:flex-start!important;padding-
 @media(max-width:767px){body.pricing-view-v3 .main-content{padding-top:28px!important;padding-inline:12px!important}#pricingScrollContainer{height:calc(100dvh - var(--pricing-header-h,60px) - 58px);gap:10px}#pricingControls{padding:6px}#pricingControls button{height:36px}}
 </style>
 <script>document.documentElement.classList.add('tenant-boot');</script>
+<style id="root-public-site-v4">/* ROOT_PUBLIC_SITE_V4 */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  #pricingControls { display: none !important; }
+  #pricingScrollContainer { gap: 0 !important; }
+}
+</style>
 </head>
 
 <body>
@@ -125,7 +131,7 @@ body.pricing-view-v3 .main-content{justify-content:flex-start!important;padding-
     ======================================================= -->
 
     <div
-        class="lab-logo-corner position-left"
+        class="lab-logo-corner position-right"
         id="labLogo"
     >
 
@@ -826,7 +832,7 @@ body.pricing-view-v3 .main-content{justify-content:flex-start!important;padding-
          SCRIPT
     ======================================================= -->
 
-    <script src="script.js?v=public-site-v3"></script>
+    <script src="script.js?v=public-site-v4"></script>
 
 <script>document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement){e.target.alt='';e.target.setAttribute('data-tenant-failed','');}},true);document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)e.target.removeAttribute('data-tenant-failed');},true);</script><script>setTimeout(()=>{if(document.documentElement.classList.contains('tenant-boot')){const t=document.getElementById('tenantBootText'),b=document.getElementById('tenantBootRetry');if(t)t.textContent='التحميل يستغرق وقتًا أطول من المعتاد';if(b){b.hidden=false;b.onclick=()=>location.reload();}}},20000);</script>
 </body>
